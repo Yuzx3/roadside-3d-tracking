@@ -1,4 +1,4 @@
-# Online Roadside 3D Multi-Object Tracking
+## Online Roadside 3D Multi-Object Tracking
 
 A research implementation of geometry-based primary association and local-topology-assisted recovery, built upon MCTrack. It consumes precomputed detections and requires no association-network training. This is a research source snapshot, not an official MCTrack release.
 
@@ -8,10 +8,6 @@ Use Python 3.11 in a dedicated environment. Run commands from the repository roo
 
 ```bash
 python -m venv .venv
-# Linux/macOS:
-source .venv/bin/activate
-# Windows PowerShell, instead of the command above:
-# .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python scripts/run_compat.py --help
@@ -21,7 +17,7 @@ Tracking runs on CPU; detector inference is not included. The compatibility laun
 
 ## Repository Structure
 
-```text
+
 config/         Expanded V2X-Seq and V2X-Real configurations
 dataset/        BaseVersion detection reader
 tracker/        Association and trajectory management
@@ -30,7 +26,7 @@ utils/          Geometry and output helpers
 evaluation/     KITTI 2D tracking evaluation
 scripts/        Compatibility launcher
 main.py         Entry point
-```
+
 
 Datasets, GT, images, detector weights, environments and experiment outputs are excluded. Obtain data separately under the relevant dataset terms.
 
@@ -62,18 +58,10 @@ Each GT root must also contain the evaluator's corresponding seqmap files. Seque
 
 Configurations are expanded and do not depend on historical parameter-search files.
 
-- Pass detection paths with `--detections` and output paths with `--save-root`.
-- Set `FRAME_RATE`, or use `--frame-rate`, to match your actual sampling rate.
-- The supplied configurations evaluate `car`; adding categories requires reviewing all class-indexed settings.
-- `STREAM_RESULTS` is enabled. Use `--process 1` for this memory-saving mode.
-- `OUTPUT_2D_CALIBRATION.ENABLE` is false. Keep output-box processing identical across comparisons.
-- `DETECTIONS_SHA256` guards the historical input files. If using new data, verify its provenance and intentionally update this value or pass `--detections-sha256`. Do not bypass an unexpected input mismatch.
-
-Compute a file hash with:
-
-```bash
-python -c "import hashlib; print(hashlib.sha256(open('data/v2xseq/val.json','rb').read()).hexdigest())"
-```
+- Pass detection paths with --detections and output paths with --save-root.
+- Set FRAME_RATE, or use --frame-rate, to match your actual sampling rate.
+- The supplied configurations evaluate car; adding categories requires reviewing all class-indexed settings.
+- STREAM_RESULTS is enabled. Use --process 1 for this memory-saving mode.
 
 ## Run Tracking
 
@@ -103,32 +91,16 @@ python scripts/run_compat.py --config config/v2xreal.yaml --detections data/v2xr
 
 The split suffixes above follow the historical conversion's filenames. Adjust them to your actual seqmap; they do not describe detector training membership. Do not pass the `label_02` folder itself as the GT root.
 
-The evaluator reports **KITTI 2D-box HOTA/CLEAR**, not 3D HOTA or AMOTA. Historical results associated with the configurations are:
+The evaluator reports KITTI 2D-box HOTA/CLEAR, not 3D HOTA or AMOTA. Historical results associated with the configurations are:
 
 | Dataset | HOTA | MOTA | IDSW |
 |---|---:|---:|---:|
 | V2X-Seq | 82.522 | 92.721 | 48 |
 | V2X-Real | 84.580 | 90.899 | 44 |
 
-These are prior experiment records, not new measurements of this archive. V2X-Real full-set results include development sequences. State timing boundaries explicitly; tracking-only FPS excludes detection inference.
-
-## Troubleshooting
-
-- **Hash mismatch:** verify the input version before updating its recorded hash.
-- **Missing fields:** use the BaseVersion conversion contract, not renamed KITTI text.
-- **Missing GT/seqmap:** check GT root and split suffix.
-- **Unexpected 2D scores:** inspect image boxes, frame alignment, categories, and scaling.
-- **Memory usage:** use streaming with a single process.
-
-## Provenance and Licensing
-
-`SOURCE_MANIFEST.json` records the copied source-file hashes. The export preserves existing tracking logic and engineering enhancements. Configuration inheritance was resolved and local paths were replaced.
-
-Original copyright notices are retained. No project-level license was found in the supplied local source directory. This snapshot does not grant a new license for third-party code. Verify upstream redistribution permissions and evaluation-toolkit terms before publishing a public fork. Add author information and licensing for your own contributions without replacing upstream notices.
-
 ## Acknowledgments
 
-- **Detection:** We thank the authors and contributors of **BEVFusion** for providing the detection framework used to generate the 3D detections for our tracking experiments.
-- **Tracking:** We thank the authors and contributors of [MCTrack](https://github.com/megvii-research/MCTrack) for providing the tracking framework on which our method is built.
+- Detection: We thank the authors and contributors of [BEVFusion](https://github.com/NVIDIA-AI-IOT/Lidar_AI_Solution/tree/master/CUDA-V2XFusion) for providing the detection framework used to generate the 3D detections for our tracking experiments.
+- Tracking:We thank the authors and contributors of [MCTrack](https://github.com/megvii-research/MCTrack) for providing the tracking framework on which our method is built.
 
 We also acknowledge the contributors of the evaluation toolkit and the supporting libraries. Please cite the relevant detection, tracking, dataset, and evaluation papers when using this code in research.
